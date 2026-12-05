@@ -18,8 +18,6 @@ classifiers = [
     "Intended Audience :: Developers",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.9",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
@@ -30,8 +28,8 @@ classifiers = [
     "Topic :: Software Development :: User Interfaces",
 ]
 urls = {Homepage = "http://github.com/pytest-dev/pytest-qt"}
-requires-python = ">=3.9"
-dependencies = ["pytest>=6.2", "pluggy>=1.1", "typing_extensions"]
+requires-python = ">=3.11"
+dependencies = ["pytest>=6.2", "pluggy>=1.1"]
 dynamic = ["version"]
 
 [project.readme]
@@ -57,7 +55,7 @@ namespaces = false
 version_file = "src/pytestqt/_version.py"
 
 [tool.ruff]
-target-version = "py39"
+target-version = "py311"
 
 [tool.ruff.lint]
 select = [

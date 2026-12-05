@@ -9,12 +9,13 @@ from typing import (
     TYPE_CHECKING,
     Literal,
     Any,
+    Self,
+    TypeAlias,
     cast,
 )
 from collections.abc import Generator, Iterator
 from pathlib import Path
 import pytest
-from typing_extensions import Self, TypeAlias
 
 from pytestqt.exceptions import TimeoutError, ScreenshotError
 from pytestqt.qt_compat import qt_api
@@ -517,7 +518,7 @@ class QtBot:
     @contextlib.contextmanager
     def assertNotEmitted(
         self, signal: SignalInstance, *, wait: int = 0
-    ) -> Generator[None, None, None]:
+    ) -> Generator[None]:
         """
         .. versionadded:: 1.11
 

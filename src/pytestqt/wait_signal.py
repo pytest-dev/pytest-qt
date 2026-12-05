@@ -3,9 +3,7 @@ from __future__ import annotations
 from collections.abc import Callable
 import functools
 import dataclasses
-from typing import Any
-
-from typing_extensions import TypeAlias
+from typing import Any, TypeAlias
 
 from pytestqt.exceptions import TimeoutError
 from pytestqt.qt_compat import qt_api
