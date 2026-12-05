@@ -7,6 +7,8 @@ UNRELEASED
   name of the ``QApplication`` created by ``pytest-qt``, defaulting to
   ``"pytest-qt-qapp"`` (`#402`_).
 
+..  _#402: https://github.com/pytest-dev/pytest-qt/issues/402
+
 4.5.0 (2025-07-01)
 ------------------
 
