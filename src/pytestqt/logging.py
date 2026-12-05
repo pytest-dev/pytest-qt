@@ -128,6 +128,23 @@ class QtLoggingPlugin:
             del stash[_QT_LOG_CAPTURE_KEY]
         return report
 
+    @pytest.hookimpl(wrapper=True, trylast=True)
+    def pytest_runtest_teardown(
+        self, item: pytest.Item
+    ) -> Generator[None, list[object], list[object]]:
+        """
+        Ensure Qt log capturing is stopped even if test setup fails or skips
+        before the call phase runs.
+        """
+        stash = item.stash
+        try:
+            return (yield)
+        finally:
+            capture = stash.get(_QT_LOG_CAPTURE_KEY, None)
+            if capture is not None:
+                capture._stop()
+                del stash[_QT_LOG_CAPTURE_KEY]
+
 
 class _QtMessageCapture:
     """
