@@ -3,9 +3,9 @@ UNRELEASED
 
 - Added official support for Python 3.14.
 - Python 3.15 is now tested in CI.
-- Clarify in the intro how pytest-qt relates to Qt Test (`#273`_).
-
-..  _#273: https://github.com/pytest-dev/pytest-qt/issues/273
+- New option ``qt_qapp_organization_name`` can be used to set the organization
+  name of the ``QApplication`` created by ``pytest-qt``, defaulting to
+  ``"pytest-qt-qapp"`` (`#402`_).
 
 4.5.0 (2025-07-01)
 ------------------

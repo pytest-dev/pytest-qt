@@ -7,13 +7,13 @@ repos:
     -   id: check-yaml
     -   id: debug-statements
 -   repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.5
+    rev: v0.17.6
     hooks:
     -   id: ruff-check
         args: [--fix]
     -   id: ruff-format
 -   repo: https://github.com/asottile/blacken-docs
-    rev: 1.20.0
+    rev: 1.21.0
     hooks:
     -   id: blacken-docs
         additional_dependencies: [black==23.1.0]
