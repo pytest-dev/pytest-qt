@@ -6,7 +6,11 @@ UNRELEASED
 - Document ``qtbot`` key and mouse methods as regular methods rather than
   static methods, and add an example of sending Enter to a ``QLineEdit``
   (`#549`_).
+- New option ``qt_qapp_organization_name`` can be used to set the organization
+  name of the ``QApplication`` created by ``pytest-qt``, defaulting to
+  ``"pytest-qt-qapp"`` (`#402`_).
 
+..  _#402: https://github.com/pytest-dev/pytest-qt/issues/402
 ..  _#549: https://github.com/pytest-dev/pytest-qt/issues/549
 
 4.5.0 (2025-07-01)
