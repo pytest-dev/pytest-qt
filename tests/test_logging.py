@@ -175,7 +175,7 @@ def test_logging_formatting(pytester: pytest.Pytester) -> None:
         """)
     f = "{rec.type_name} {rec.log_type_name} {rec.when:%Y-%m-%d}: {rec.message}"
     res = pytester.runpytest(f"--qt-log-format={f}")
-    today = "{:%Y-%m-%d}".format(datetime.datetime.now())
+    today = f"{datetime.datetime.now():%Y-%m-%d}"
     res.stdout.fnmatch_lines(
         [
             "*-- Captured Qt messages --*",

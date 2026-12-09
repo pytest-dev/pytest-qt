@@ -1,6 +1,11 @@
 UNRELEASED
 ----------
 
+- Dropped support for EOL Python 3.9 and 3.10; Python 3.11+ is now required.
+- ``typing_extensions`` is no longer a dependency.
+- ``PySide6`` 6.5.2+ is now required (it was 6.0+): older releases either cannot be
+  installed on Python 3.11, or predate PySide6's own capture of exceptions in virtual
+  methods (added in 6.5.2), and pytest-qt's capture does not work with them.
 - Added official support for Python 3.14.
 - Python 3.15 is now tested in CI.
 - Document ``qtbot`` key and mouse methods as regular methods rather than

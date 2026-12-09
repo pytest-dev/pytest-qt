@@ -6,12 +6,11 @@ import traceback
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from types import TracebackType
-from typing import Optional
+from typing import Unpack
 
 import pytest
-from typing_extensions import Unpack
 
-CapturedException = tuple[type[BaseException], BaseException, Optional[TracebackType]]
+CapturedException = tuple[type[BaseException], BaseException, TracebackType | None]
 CapturedExceptions = list[CapturedException]
 ExceptHook = Callable[[Unpack[CapturedException]], object]
 

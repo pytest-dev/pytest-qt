@@ -86,15 +86,17 @@ Features
 Requirements
 ============
 
-``pytest-qt`` requires Python 3.7+.
+``pytest-qt`` requires Python 3.11+.
 
 Works with either PySide6_, PyQt6_ or PyQt5_, picking whichever
 is available on the system, giving preference to the first one installed in
 this order:
 
-- ``PySide6``
-- ``PyQt6``
+- ``PySide6`` (6.5.2+)
+- ``PyQt6`` (6.1+)
 - ``PyQt5``
+
+The minimum ``PySide6`` and ``PyQt6`` versions above are the oldest ones tested in CI.
 
 To force a particular API, set the configuration variable ``qt_api`` in your ``pytest.ini`` file to
 ``pyside6``, ``pyqt6`` or ``pyqt5``:
