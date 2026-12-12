@@ -415,6 +415,17 @@ class TestArgs:
             signaller.signal_args_2.emit("foo", 2342)
         assert blocker.args == ["foo", 2342]
 
+    @pytest.mark.parametrize("name", ["finished", "failed"])
+    def test_connected_signal_name(self, qtbot, signaller, name):
+        """The name and arguments should come from the same signal (#607)."""
+        signals = {"finished": signaller.signal_args, "failed": signaller.signal_args_2}
+        with qtbot.waitSignal((signals["finished"], "finished")) as blocker:
+            blocker.connect((signals["failed"], "failed"))
+            signals[name].emit("foo", 123)
+
+        assert blocker.signal_name == name
+        assert blocker.args == ["foo", 123]
+
 
 def test_signal_identity(signaller):
     """

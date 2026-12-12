@@ -24,10 +24,14 @@ UNRELEASED
 - ``pytest`` 7.0 or newer is now required.
 - Qt exception capture is now stopped even when a test's teardown fails. Previously
   its excepthook stayed installed for the following tests (`#693`_).
+- When waiting for any of several signals with ``qtbot.waitSignal`` and
+  ``blocker.connect``, ``blocker.signal_name`` now identifies the signal that
+  ended the wait. Previously it always named the last signal connected (`#607`_).
 
 ..  _#402: https://github.com/pytest-dev/pytest-qt/issues/402
 ..  _#549: https://github.com/pytest-dev/pytest-qt/issues/549
 ..  _#576: https://github.com/pytest-dev/pytest-qt/issues/576
+..  _#607: https://github.com/pytest-dev/pytest-qt/issues/607
 ..  _#693: https://github.com/pytest-dev/pytest-qt/pull/693
 
 4.5.0 (2025-07-01)
