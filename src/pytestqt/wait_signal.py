@@ -4,6 +4,7 @@ from collections.abc import Callable
 import functools
 import dataclasses
 from typing import Any
+import weakref
 
 from typing_extensions import TypeAlias
 
@@ -165,6 +166,20 @@ class _AbstractSignalBlocker:
             self.wait()
 
 
+@dataclasses.dataclass
+class _SignalConnection:
+    """Use a bound slot so a long-lived signal doesn't keep the blocker alive."""
+
+    signal: SignalInstance
+    name: str
+    blocker: weakref.ReferenceType[SignalBlocker]
+
+    def slot(self, *args: Any) -> None:
+        blocker = self.blocker()
+        if blocker is not None:
+            blocker._quit_loop_by_signal(self.name, *args)
+
+
 class SignalBlocker(_AbstractSignalBlocker):
     """
     Returned by :meth:`pytestqt.qtbot.QtBot.waitSignal` method.
@@ -188,6 +203,10 @@ class SignalBlocker(_AbstractSignalBlocker):
     :ivar list args:
         The arguments which were emitted by the signal, or None if the signal
         wasn't emitted at all.
+
+    :ivar str signal_name:
+        After a successful wait, the name of the signal that satisfied the
+        wait, or an empty string if the name is unknown.
 
     .. versionadded:: 1.10
        The *args* attribute.
@@ -216,10 +235,13 @@ class SignalBlocker(_AbstractSignalBlocker):
         """
         self.signal_name = self.determine_signal_name(potential_signal_tuple=signal)
         actual_signal = self.get_signal_from_potential_signal_tuple(signal)
-        actual_signal.connect(self._quit_loop_by_signal)
-        self._signals.append(actual_signal)
+        connection = _SignalConnection(
+            actual_signal, self.signal_name, weakref.ref(self)
+        )
+        actual_signal.connect(connection.slot)
+        self._signals.append(connection)
 
-    def _quit_loop_by_signal(self, *args):
+    def _quit_loop_by_signal(self, signal_name, *args):
         """
         quits the event loop and marks that we finished because of a signal.
         """
@@ -229,6 +251,7 @@ class SignalBlocker(_AbstractSignalBlocker):
                 return  # parameter check did not pass
         try:
             self.signal_triggered = True
+            self.signal_name = signal_name
             self.args = list(args)
             self._cleanup()
         finally:
@@ -236,8 +259,8 @@ class SignalBlocker(_AbstractSignalBlocker):
 
     def _cleanup(self):
         super()._cleanup()
-        for signal in self._signals:
-            _silent_disconnect(signal, self._quit_loop_by_signal)
+        for connection in self._signals:
+            _silent_disconnect(connection.signal, connection.slot)
         self._signals = []
 
     def get_params_as_str(self):
