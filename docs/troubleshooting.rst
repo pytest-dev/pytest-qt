@@ -33,6 +33,24 @@ More details can be found in `issue #170`_.
 
 
 
+Qt platform plugin errors on Linux
+----------------------------------
+
+If Qt aborts while loading a platform plugin such as ``xcb``, enable Qt's
+plugin diagnostics and re-run the failing test:
+
+.. code-block:: bash
+
+    QT_DEBUG_PLUGINS=1 python -m pytest -s path/to/test_file.py
+
+``-s`` disables output capture, including pytest-qt's Qt log capture, so
+diagnostics are printed before pytest can report the abort. Qt may find
+the plugin file but still report a missing shared library. In that case,
+install the system package that provides the library named in the output.
+If Qt instead reports that it cannot connect to a display, check
+``DISPLAY`` or use `pytest-xvfb`_ on a headless runner.
+
+
 xvfb: ``AssertionError``, ``TimeoutError`` when using ``waitUntil``, ``waitExposed`` and UI events.
 ---------------------------------------------------------------------------------------------------
 
