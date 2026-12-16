@@ -44,36 +44,46 @@ Or using the ``mock`` package:
 Testing Custom QApplications
 ----------------------------
 
-It's possible to test custom ``QApplication`` classes, but you need to be
-careful to avoid multiple app instances in the same test. Assuming one defines a
-custom application like below:
+Import ``QApplication`` from the same Qt binding as your application, not
+from ``pytestqt.qt_compat``. That module is internal and may not be initialized
+when pytest imports your ``conftest.py``.
+
+For example, suppose ``myapp.py`` defines a custom application. This example
+uses ``PySide6.QtWidgets``; use ``PyQt6.QtWidgets`` or ``PyQt5.QtWidgets`` instead
+if your application uses PyQt.
 
 .. code-block:: python
 
-    from pytestqt.qt_compat import qt_api
+    from PySide6.QtWidgets import QApplication
 
 
-    class CustomQApplication(qt_api.QtWidgets.QApplication):
+    class CustomQApplication(QApplication):
         def __init__(self, *argv):
             super().__init__(*argv)
             self.custom_attr = "xxx"
 
-        def custom_function(self):
-            pass
 
-
-If your tests require access to app-level functions, like
-``CustomQApplication.custom_function()``, you can override the built-in
-``qapp_cls`` fixture in your ``conftest.py`` to return your custom class:
+Override the built-in ``qapp_cls`` fixture in ``conftest.py`` to return the
+class, not an instance:
 
 .. code-block:: python
+
+    import pytest
+    from myapp import CustomQApplication
+
 
     @pytest.fixture(scope="session")
     def qapp_cls():
         return CustomQApplication
 
-The ``qapp`` fixture will then use the returned class instead of the default
-``QApplication`` from ``QtWidgets``.
+Request the :ref:`qapp fixture <qapp-fixture>` in your test to access the
+application instance. Let ``qapp`` create it rather than constructing a second
+``QApplication``:
+
+.. code-block:: python
+
+    def test_custom_application(qapp):
+        assert qapp.custom_attr == "xxx"
 
 .. _setting-qapp-name:
 
