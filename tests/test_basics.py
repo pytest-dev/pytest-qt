@@ -261,6 +261,38 @@ def test_widget_kept_as_weakref(qtbot):
     assert widget() is None
 
 
+@pytest.mark.parametrize("fail_teardown", [False, True])
+def test_registered_widget_is_destroyed_before_next_test(
+    pytester: pytest.Pytester, fail_teardown: bool
+) -> None:
+    pytester.makepyfile(f"""
+        import pytest
+        from pytestqt.qt_compat import qt_api
+
+        widgets = []
+        destroyed = []
+
+        @pytest.fixture
+        def registered_widget(qtbot):
+            widget = qt_api.QtWidgets.QWidget()
+            # Keep the wrapper alive so Python cannot destroy the widget for us.
+            widgets.append(widget)
+            widget.destroyed.connect(lambda: destroyed.append(True))
+            qtbot.addWidget(widget)
+            yield
+            if {fail_teardown}:
+                raise RuntimeError("teardown failed")
+
+        def test_register(registered_widget):
+            pass
+
+        def test_next():
+            assert destroyed == [True]
+        """)
+    result = pytester.runpytest_subprocess()
+    result.assert_outcomes(passed=2, errors=int(fail_teardown))
+
+
 def test_event_processing_before_and_after_teardown(pytester):
     """
     Make sure events are processed before and after fixtures are torn down.
