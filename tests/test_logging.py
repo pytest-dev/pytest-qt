@@ -483,3 +483,40 @@ def test_logging_broken_makereport(pytester: pytest.Pytester) -> None:
         """)
     res = pytester.runpytest_subprocess(p)
     res.stdout.fnmatch_lines(["*This should not be hidden*"])
+
+
+@pytest.mark.parametrize("setup_action", ["fail", "skip"])
+def test_logging_does_not_leak_on_setup_failure_or_skip(
+    pytester: pytest.Pytester, setup_action: str
+) -> None:
+    """
+    Qt message handler must be restored even when test setup fails or skips
+    and the call phase never runs.
+    """
+    body = (
+        'raise RuntimeError("boom in setup")'
+        if setup_action == "fail"
+        else 'pytest.skip("skip in setup")'
+    )
+    pytester.makepyfile(f"""
+        import pytest
+        from pytestqt.qt_compat import qt_api
+
+        @pytest.fixture
+        def setup_outcome():
+            {body}
+
+        def test_setup_aborts(setup_outcome):
+            pass
+
+        @pytest.mark.no_qt_log
+        def test_after_setup_abort(capfd):
+            qt_api.qWarning("LEAK_CHECK_MESSAGE")
+            _, err = capfd.readouterr()
+            assert "LEAK_CHECK_MESSAGE" in err
+        """)
+    res = pytester.runpytest_subprocess()
+    if setup_action == "fail":
+        res.assert_outcomes(errors=1, passed=1)
+    else:
+        res.assert_outcomes(skipped=1, passed=1)
