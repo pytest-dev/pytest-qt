@@ -175,6 +175,7 @@ Many thanks to:
 - Christian Karl (`@karlch <https://github.com/karlch>`_)
 - Manuel Bote (`@mboteriv <https://github.com/mboteriv>`_)
 - `@Max-WX-Chen <https://github.com/Max-WX-Chen>`_
+- `@limeefun <https://github.com/limeefun>`_
 
 **Powered by**
 
