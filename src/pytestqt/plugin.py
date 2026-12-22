@@ -264,8 +264,10 @@ def pytest_runtest_teardown(
         _process_events()
         _close_widgets(item)
         _process_events()
-        result = yield
-        _process_events()
+        try:
+            result = yield
+        finally:
+            _process_events(deferred_delete=True)
         if capture_manager is not None:
             capture_manager.fail_if_exceptions_occurred("TEARDOWN")
         return result
@@ -275,11 +277,14 @@ def pytest_runtest_teardown(
             del stash[_QT_EXCEPTION_CAPTURE_KEY]
 
 
-def _process_events():
+def _process_events(*, deferred_delete: bool = False) -> None:
     """Calls app.processEvents() on the current QApplication, if any."""
     app = qt_api.QtWidgets.QApplication.instance()
     if app is not None:
         app.processEvents()
+        if deferred_delete:
+            # Outside the event loop, processEvents() leaves deleteLater() events queued.
+            app.sendPostedEvents(None, qt_api.QtCore.QEvent.Type.DeferredDelete)
 
 
 def pytest_configure(config):
