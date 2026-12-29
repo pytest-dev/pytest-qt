@@ -92,7 +92,7 @@ As an example, here is a working Github Actions config :
         strategy:
           matrix:
             os : [ubuntu-latest]
-            python: ["3.10"]
+            python: ["3.13"]
         env:
           DISPLAY: ':99.0'
         steps:
