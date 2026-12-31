@@ -1,6 +1,8 @@
 UNRELEASED
 ----------
 
+- Fix changing ``blocker.timeout`` before ``wait()`` having no effect for
+  ``waitSignal``, ``waitSignals`` and ``waitCallback``.
 - Added official support for Python 3.14.
 - Python 3.15 is now tested in CI.
 - Document ``qtbot`` key and mouse methods as regular methods rather than

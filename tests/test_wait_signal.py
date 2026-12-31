@@ -1482,3 +1482,24 @@ def test_callback_in_thread(pytester: pytest.Pytester) -> None:
     res = pytester.runpytest_subprocess("-x")
     outcomes = res.parseoutcomes()
     res.assert_outcomes(passed=outcomes["passed"])  # no failed/error
+
+
+@pytest.mark.parametrize("initial", [None, 60000])
+@pytest.mark.parametrize("method", ["waitSignal", "waitSignals", "waitCallback"])
+def test_timeout_changed_before_wait(qtbot, signaller, method, initial):
+    """The timeout in effect when wait() is called is the one used."""
+    if method == "waitSignal":
+        blocker = qtbot.waitSignal(signaller.signal, timeout=initial)
+    elif method == "waitSignals":
+        blocker = qtbot.waitSignals([signaller.signal], timeout=initial)
+    else:
+        blocker = qtbot.waitCallback(timeout=initial)
+    blocker.timeout = 100
+    # fails the test instead of hanging if the new timeout is ignored
+    guard = qt_api.QtCore.QTimer()
+    guard.setSingleShot(True)
+    guard.timeout.connect(blocker._loop.quit)
+    guard.start(3000)
+    with pytest.raises(TimeoutError):
+        blocker.wait()
+    assert guard.isActive()
