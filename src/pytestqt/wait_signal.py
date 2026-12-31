@@ -37,8 +37,6 @@ class _AbstractSignalBlocker:
 
         self._timer = qt_api.QtCore.QTimer(self._loop)
         self._timer.setSingleShot(True)
-        if timeout is not None:
-            self._timer.setInterval(timeout)
         self._timer.timeout.connect(self._quit_loop_by_timeout)
 
     def wait(self):
@@ -58,7 +56,7 @@ class _AbstractSignalBlocker:
             if self.timeout is not None:
                 # asserts as a stop-gap for possible multithreading issues
                 assert not self.signal_triggered
-                self._timer.start()
+                self._timer.start(self.timeout)
                 assert not self.signal_triggered
             qt_api.exec(self._loop)
 
@@ -652,8 +650,6 @@ class CallbackBlocker:
 
         self._timer = qt_api.QtCore.QTimer(self._loop)
         self._timer.setSingleShot(True)
-        if timeout is not None:
-            self._timer.setInterval(timeout)
         self._timer.timeout.connect(self._quit_loop_by_timeout)
 
     def wait(self):
@@ -665,7 +661,7 @@ class CallbackBlocker:
         if self.called:
             return
         if self.timeout is not None:
-            self._timer.start()
+            self._timer.start(self.timeout)
         qt_api.exec(self._loop)
         if not self.called and self.raising:
             raise TimeoutError("Callback wasn't called after %sms." % self.timeout)
